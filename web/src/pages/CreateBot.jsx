@@ -30,8 +30,10 @@ const CreateBot = ({ setBotPlayer, setBotGrid, onReady }) => {
     setBotPlayer(botPlayer);
     setBotGrid(grid);
 
+    console.log("Bot created");
+
     onReady();
-  }, []);
+  }, [console.log("Bot created")]);
 
   return <h2>Preparing Bot...</h2>;
 };

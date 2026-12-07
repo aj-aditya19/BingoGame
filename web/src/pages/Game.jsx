@@ -122,8 +122,15 @@ const Game = ({
       socket.off("game:update", onUpdate);
       socket.off("game:win", onWin);
     };
-  }, [offlineMode, myUserId, botPlayerId, botPlayerName, onGameEnd]);
-
+  }, [
+    offlineMode,
+    myUserId,
+    botPlayerId,
+    botPlayerName,
+    onGameEnd,
+    roomId,
+    winner,
+  ]);
   const finishOfflineGame = (winnerId, draw = false) => {
     setWinner(draw ? "draw" : winnerId);
     onGameEnd({
@@ -182,7 +189,16 @@ const Game = ({
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [isBotGame, botPlayerId, botGrid, grid, currentTurn, winner]);
+  }, [
+    isBotGame,
+    botPlayerId,
+    botGrid,
+    grid,
+    currentTurn,
+    winner,
+    applyOfflineMove,
+    finishOfflineGame,
+  ]);
 
   const isLocked = offlineMode
     ? currentTurn !== myUserId || !!winner

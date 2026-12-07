@@ -51,7 +51,11 @@ const CreateRoom = ({
     };
 
     create();
-  }, []);
+  }, [
+    console.log(
+      "CreateRoom.jsx: useEffect: roomId, user, grid, botOpponent, botGrid, autoStartGame",
+    ),
+  ]);
 
   const copyRoomId = async () => {
     if (!roomId) return;

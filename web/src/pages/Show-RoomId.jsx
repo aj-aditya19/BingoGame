@@ -26,7 +26,9 @@ const ShowRoomId = ({ roomId, isHost, gotolobby }) => {
     if (navigator.share) {
       try {
         await navigator.share({ title: "Bingo", text });
-      } catch {}
+      } catch {
+        console.log("Share canceled or failed");
+      }
       return;
     }
 
