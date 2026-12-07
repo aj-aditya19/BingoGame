@@ -1,87 +1,106 @@
-import React from "react";
+import React, { useState } from "react";
+import MiniBoard from "../components/MiniBoard";
 import "../styles/Lobby.css";
 
+const cardNumbers = (player) =>
+  player?.grid ? player.grid.flat().map((cell) => cell.value) : [];
+
 const Lobby = ({ roomId, isHost, player1, player2, onStartGame }) => {
+  const [copied, setCopied] = useState(false);
+
+  const me = isHost ? player1 : player2;
+  const them = isHost ? player2 : player1;
+  const myNumbers = cardNumbers(me);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(roomId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  };
+
   return (
-    <div className="lobby-container">
-      <h2 className="lobby-title">🎮 Game Lobby</h2>
-
-      <p className="lobby-room">
-        <b>Room ID:</b> {roomId}
-      </p>
-
-      {/* Players */}
-      <div className="lobby-section">
-        <h4>Players</h4>
-        <div className="players-list">
-          <div>
-            ✅ {player1?.name || "Player 1"} ({player1?.role || "Player"})
-          </div>
-
-          <div>
-            {player2
-              ? `✅ ${player2.name} (${player2.role || "Player"})`
-              : "⏳ Waiting for Player 2..."}
-          </div>
+    <main className="page lobby">
+      <header className="lobby-head">
+        <div>
+          <p className="cap">Room code</p>
+          <h1 className="lobby-code dp">{roomId}</h1>
         </div>
-      </div>
 
-      {/* Grid Preview */}
-      <div className="lobby-section">
-        <h4>Grids Preview</h4>
-
-        <div className="preview-container">
-          <GridPreview title="Player 1" grid={player1?.grid} />
-          <GridPreview title="Player 2" grid={player2?.grid} />
+        <div className="lobby-tools">
+          <button
+            type="button"
+            className="link-ul link-ul--sm"
+            onClick={copyCode}
+          >
+            Copy code
+          </button>
+          <span className="lobby-copied" role="status">
+            {copied ? "Copied" : ""}
+          </span>
         </div>
+      </header>
+
+      <div className="lobby-players">
+        <section className="lobby-side">
+          <p className="cap lobby-who">
+            You · {isHost ? "host" : "invited"}
+            <span className="dot" />
+          </p>
+          {myNumbers.length ? (
+            <MiniBoard numbers={myNumbers} label="Your card" />
+          ) : (
+            <p className="lobby-wait">Your card is not ready.</p>
+          )}
+        </section>
+
+        <section className="lobby-side lobby-side--them">
+          <p className="cap lobby-who">
+            {them ? `${them.name} · ${isHost ? "joined" : "host"}` : "Waiting"}
+            {them && <span className="dot" />}
+          </p>
+          {them ? (
+            <>
+              <MiniBoard hidden label="Opponent's card, hidden" />
+              <p className="lobby-note">
+                Their card stays hidden. So does yours.
+              </p>
+            </>
+          ) : (
+            <p className="lobby-wait">Waiting for another player…</p>
+          )}
+        </section>
       </div>
 
-      {/* Rules */}
-      <div className="lobby-section">
-        <h4>Rules</h4>
-        <ul className="rules-list">
-          <li>Players take turns</li>
-          <li>Strike numbers one by one</li>
-          <li>Complete BINGO to win</li>
-        </ul>
-      </div>
+      <footer className="lobby-foot">
+        {isHost && player2 && (
+          <>
+            <button type="button" className="btn" onClick={onStartGame}>
+              Start game
+            </button>
+            <span className="lobby-foot-text">
+              Both cards are ready. You are the host.
+            </span>
+          </>
+        )}
 
-      {/* Start */}
-      {isHost && player2 && (
-        <button className="start-btn" onClick={onStartGame}>
-          🚀 Let’s Play
-        </button>
-      )}
+        {isHost && !player2 && (
+          <span className="lobby-foot-text">
+            Share the code with your friend. The game can start once they join.
+          </span>
+        )}
 
-      {isHost && !player2 && (
-        <p className="waiting-text">Waiting for another player...</p>
-      )}
-    </div>
+        {!isHost && (
+          <span className="lobby-foot-text">
+            Waiting for the host to start the game…
+          </span>
+        )}
+      </footer>
+    </main>
   );
 };
 
 export default Lobby;
-
-const GridPreview = ({ title, grid }) => {
-  if (!grid)
-    return (
-      <div className="preview-card">
-        <b>{title}</b>
-        <p>Not Ready</p>
-      </div>
-    );
-
-  return (
-    <div className="preview-card">
-      <div className="preview-title">{title}</div>
-
-      <div className="preview-grid">
-        {grid.flat().map((cell, i) => (
-          <div key={i} className="preview-cell">
-            {cell.value}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};

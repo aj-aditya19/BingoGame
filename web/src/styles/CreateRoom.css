@@ -1,76 +1,63 @@
-.create-room-container {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px 12px;
-}
-
-.create-room-card {
-  width: min(100%, 420px);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
+/* CreateRoom only shows for a moment while the room is being created */
+.create-room-loading {
+  margin: 0;
+  padding: 120px 24px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 28px;
+  font-style: italic;
   text-align: center;
 }
 
+.create-room-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 56px;
+}
+
+.create-room-card {
+  max-width: 520px;
+}
+
 .create-room-title {
-  margin: 0;
-  color: var(--muted);
-  font-size: 1rem;
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 800;
+}
+
+.room-id-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .create-room-id {
   margin: 0;
-  font-size: clamp(1.8rem, 6vw, 2.6rem);
-  letter-spacing: 4px;
-  color: #1d4ed8;
-}
-
-.room-id-row {
-  margin: 10px 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  font-family: var(--serif);
+  font-size: 64px;
+  letter-spacing: 0.08em;
 }
 
 .copy-room-btn {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  background: #e8f0ff;
-  color: #1d4ed8;
-  display: grid;
-  place-items: center;
+  border: 0;
+  background: none;
   cursor: pointer;
-}
-
-.copy-room-btn:hover {
-  background: #dbeafe;
 }
 
 .copy-status {
-  min-height: 20px;
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--olive);
+  font-weight: 600;
 }
 
 .create-room-btn {
-  width: 100%;
-  padding: 12px;
+  margin-top: 24px;
   border: 0;
-  border-radius: 10px;
-  background: #f59e0b;
-  color: #ffffff;
+  border-radius: 40px;
+  padding: 16px 30px;
+  background: var(--dauber);
+  color: var(--cream);
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.create-room-loading {
-  text-align: center;
-  margin-top: 30vh;
-  color: var(--muted);
 }

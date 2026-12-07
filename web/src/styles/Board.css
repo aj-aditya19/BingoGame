@@ -1,0 +1,124 @@
+.bd {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 100%;
+}
+
+.bd-cell {
+  position: relative;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 16px 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(22px, 4.6vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+button.bd-cell {
+  cursor: pointer;
+}
+
+button.bd-cell:disabled {
+  cursor: default;
+}
+
+button.bd-cell:not(:disabled):hover {
+  background: rgba(233, 162, 59, 0.28);
+}
+
+.bd--sm .bd-cell {
+  padding: 7px 0;
+  font-size: 15px;
+}
+
+.bd--xs .bd-cell {
+  padding: 3px 0;
+  font-size: 9px;
+}
+
+/* crossed out: ink X instead of a blob */
+.bd-cell.is-marked {
+  color: rgba(31, 26, 23, 0.4);
+}
+
+.bd-cell.is-marked::before,
+.bd-cell.is-marked::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--dauber);
+  transform: rotate(40deg);
+  pointer-events: none;
+}
+
+.bd-cell.is-marked::after {
+  transform: rotate(-40deg);
+}
+
+/* finished line gets an olive underline */
+.bd-cell.is-done {
+  border-bottom: 3px solid var(--olive);
+}
+
+/* last number called: marigold highlighter */
+.bd-cell.is-last {
+  background: linear-gradient(var(--marigold), var(--marigold)) center / 64% 62%
+    no-repeat;
+}
+
+.bd-cell.is-hidden {
+  color: rgba(31, 26, 23, 0.25);
+}
+
+/* build screen */
+.bd-cell.is-empty {
+  color: rgba(31, 26, 23, 0.55);
+  border-bottom: 1.5px dashed rgba(31, 26, 23, 0.4);
+}
+
+.bd-cell.is-active {
+  background: linear-gradient(
+      rgba(233, 162, 59, 0.45),
+      rgba(233, 162, 59, 0.45)
+    )
+    center / 70% 70% no-repeat;
+}
+
+/* line counter circles */
+.five {
+  display: flex;
+  gap: 8px;
+}
+
+.five i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.five i.is-on {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+
+.five--sm i {
+  width: 16px;
+  height: 16px;
+}
+
+.five--lg i {
+  width: 32px;
+  height: 32px;
+}

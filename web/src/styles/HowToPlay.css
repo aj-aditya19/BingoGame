@@ -1,0 +1,115 @@
+.howto-head {
+  padding: 24px 0 48px;
+}
+
+.howto-title {
+  margin: 14px 0 0;
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.howto-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 56px;
+  padding: 40px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.howto-copy {
+  flex: 0 0 340px;
+}
+
+.howto-n {
+  display: block;
+  color: var(--dauber);
+  font-size: 72px;
+  line-height: 1;
+}
+
+.howto-h {
+  margin: 10px 0;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.howto-p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.howto-figs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px 44px;
+}
+
+.howto-fig {
+  margin: 0;
+  max-width: 100%;
+}
+
+.howto-fig .cap {
+  margin-top: 10px;
+}
+
+.howto-arrow {
+  color: var(--ink);
+}
+
+.howto-tip {
+  margin: 0;
+  padding-top: 32px;
+  border-top: 2px solid var(--ink);
+  font-size: 20px;
+}
+
+.howto-tip .dp {
+  font-size: 36px;
+  font-style: italic;
+}
+
+@media (max-width: 860px) {
+  .howto-step {
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px 0;
+  }
+
+  .howto-copy {
+    flex: none;
+  }
+
+  .howto-n {
+    display: inline-block;
+    margin-right: 12px;
+    font-size: 44px;
+    vertical-align: middle;
+  }
+
+  .howto-h {
+    display: inline-block;
+    font-size: 24px;
+    vertical-align: middle;
+  }
+
+  .howto-figs {
+    justify-content: center;
+    gap: 16px 20px;
+  }
+
+  .howto-fig {
+    width: min(180px, 42%) !important;
+  }
+
+  .howto-step:nth-of-type(1) .howto-fig,
+  .howto-step:nth-of-type(2) .howto-fig {
+    width: 200px !important;
+  }
+}

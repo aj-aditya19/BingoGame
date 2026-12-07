@@ -1,113 +1,161 @@
 import React, { useState } from "react";
+import "../styles/Board.css";
 import "../styles/Grid.css";
 
-const makeEmptyGrid = () =>
-  Array.from({ length: 5 }, () =>
-    Array.from({ length: 5 }, () => ({ value: null, chosen: false })),
-  );
+const TOTAL = 25;
+const emptyCells = () => Array(TOTAL).fill(null);
+
+const nextEmptyFrom = (cells, from) => {
+  for (let step = 0; step < TOTAL; step += 1) {
+    const i = (from + step) % TOTAL;
+    if (cells[i] === null) return i;
+  }
+  return null;
+};
 
 const Grid = ({ onDone }) => {
-  const [grid, setGrid] = useState(makeEmptyGrid());
-  const [duplicates, setDuplicates] = useState(new Set());
+  const [cells, setCells] = useState(emptyCells);
+  const [active, setActive] = useState(0);
 
-  const recomputeDuplicates = (nextGrid) => {
-    const freq = new Map();
+  const used = new Set(cells.filter((v) => v !== null));
+  const left = TOTAL - used.size;
 
-    nextGrid.flat().forEach((cell) => {
-      if (cell.value !== null) {
-        freq.set(cell.value, (freq.get(cell.value) || 0) + 1);
-      }
-    });
+  const placeNumber = (n) => {
+    if (used.has(n)) return;
 
-    const dups = new Set(
-      [...freq.entries()].filter(([, c]) => c > 1).map(([v]) => v),
+    const target =
+      cells[active] === null ? active : nextEmptyFrom(cells, active);
+    if (target === null) return;
+
+    const next = [...cells];
+    next[target] = n;
+    setCells(next);
+    setActive(nextEmptyFrom(next, target + 1) ?? target);
+  };
+
+  const tapCell = (i) => {
+    if (cells[i] !== null) {
+      const next = [...cells];
+      next[i] = null;
+      setCells(next);
+    }
+    setActive(i);
+  };
+
+  const shuffleRest = () => {
+    const rest = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(
+      (n) => !used.has(n),
     );
-    setDuplicates(dups);
-  };
 
-  const onChangeCell = (r, c, raw) => {
-    const val = raw === "" ? null : Number(raw);
-
-    if (val !== null && (!Number.isInteger(val) || val < 1 || val > 25)) return;
-
-    setGrid((prev) => {
-      const next = prev.map((row) => row.map((cell) => ({ ...cell })));
-      next[r][c].value = val;
-      recomputeDuplicates(next);
-      return next;
-    });
-  };
-
-  const randomBox = () => {
-    const newGrid = makeEmptyGrid();
-    const used = new Set();
-
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        let val;
-        do {
-          val = Math.floor(Math.random() * 25) + 1;
-        } while (used.has(val));
-
-        used.add(val);
-        newGrid[r][c].value = val;
-      }
+    for (let i = rest.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
     }
 
-    setGrid(newGrid);
-    setDuplicates(new Set());
+    setCells(cells.map((v) => (v === null ? rest.pop() : v)));
+    setActive(0);
+  };
+
+  const clearCard = () => {
+    setCells(emptyCells());
+    setActive(0);
   };
 
   const continueNext = () => {
-    if (duplicates.size > 0) {
-      alert("Duplicate numbers are not allowed");
-      return;
-    }
+    if (left > 0) return;
 
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        if (grid[r][c].value === null) {
-          alert("Please fill all cells");
-          return;
-        }
-      }
-    }
+    const grid = Array.from({ length: 5 }, (_, r) =>
+      cells.slice(r * 5, r * 5 + 5).map((value) => ({ value, chosen: false })),
+    );
 
     onDone(grid);
   };
 
   return (
-    <div className="grid-container">
-      <h3 className="grid-title">Create Your Bingo Grid</h3>
+    <main className="page build">
+      <header className="build-head">
+        <p className="cap">Your card</p>
+        <h1 className="build-title dp">Build your card.</h1>
+        <p className="build-sub">
+          Tap a number to drop it in the highlighted spot. Tap a filled spot to
+          take its number back. Or let it shuffle the rest.
+        </p>
+      </header>
 
-      <div className="grid-board">
-        {grid.map((row, r) =>
-          row.map((cell, c) => {
-            const isDup = cell.value !== null && duplicates.has(cell.value);
+      <div className="build-layout">
+        <div className="build-card">
+          <div className="bd">
+            {cells.map((v, i) => {
+              const cls = ["bd-cell"];
+              if (v === null) cls.push("is-empty");
+              if (v === null && i === active) cls.push("is-active");
 
-            return (
-              <input
-                key={`${r}-${c}`}
-                type="number"
-                min={1}
-                max={25}
-                value={cell.value ?? ""}
-                onChange={(e) => onChangeCell(r, c, e.target.value)}
-                className={`grid-input ${isDup ? "duplicate" : ""}`}
-              />
-            );
-          }),
-        )}
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={cls.join(" ")}
+                  onClick={() => tapCell(i)}
+                  aria-label={`Spot ${i + 1}: ${v === null ? "empty" : v}`}
+                >
+                  {v === null ? "+" : v}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="build-side">
+          <p className="cap build-left">Numbers left · {left}</p>
+
+          <div className="build-pool">
+            {Array.from({ length: TOTAL }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="build-num dp"
+                disabled={used.has(n)}
+                onClick={() => placeNumber(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+
+          <div className="build-tools">
+            <button
+              type="button"
+              className="link-ul link-ul--sm"
+              onClick={shuffleRest}
+              disabled={left === 0}
+            >
+              Shuffle the rest
+            </button>
+            <button
+              type="button"
+              className="link-ul link-ul--sm"
+              onClick={clearCard}
+            >
+              Clear card
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn"
+            onClick={continueNext}
+            disabled={left > 0}
+          >
+            I'm ready
+          </button>
+          <p className="build-hint">
+            {left > 0
+              ? "Fill all 25 spots to continue."
+              : "Your card is full. Go for it."}
+          </p>
+        </div>
       </div>
-
-      <button onClick={randomBox} className="grid-btn random-btn">
-        🎲 Random Box
-      </button>
-
-      <button onClick={continueNext} className="grid-btn continue-btn">
-        Continue
-      </button>
-    </div>
+    </main>
   );
 };
 

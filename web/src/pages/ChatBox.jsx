@@ -61,17 +61,22 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
 
   return (
     <div className="chatbox-container">
-      <button className="chatbox-header" onClick={toggleChat}>
+      <button
+        type="button"
+        className="chatbox-header"
+        onClick={toggleChat}
+        aria-expanded={isOpen}
+      >
         <span className="chatbox-header-left">
           <span className="chatbox-live-dot"></span>
-          Match Chat
+          Chat
         </span>
 
         <span className="chatbox-header-right">
           {!isOpen && unreadCount > 0 && (
             <span className="chatbox-unread-badge">{unreadCount}</span>
           )}
-          <span className={`chatbox-arrow ${isOpen ? "open" : ""}`}>▾</span>
+          <span className={`chatbox-arrow ${isOpen ? "open" : ""}`} aria-hidden="true">▾</span>
         </span>
       </button>
 
@@ -79,7 +84,7 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
         <>
           <div className="chatbox-messages">
             {messages.length === 0 && (
-              <div className="chatbox-empty">Say hi to your opponent 👋</div>
+              <div className="chatbox-empty">No messages yet. Say hi to your opponent.</div>
             )}
 
             {messages.map((msg, index) => (
@@ -115,7 +120,22 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
               disabled={text.trim() === ""}
               aria-label="Send message"
             >
-              ➤
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 10h13M10 4l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
           </div>
         </>

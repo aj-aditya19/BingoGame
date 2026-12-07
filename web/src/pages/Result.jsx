@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
+import MiniBoard from "../components/MiniBoard";
+import { DEMO, cellsAt, range } from "../utils/demoCard";
 import "../styles/Result.css";
+
+const WEBSITE_URL = "https://bingogame-web-t73z.vercel.app/";
+const CARD_MARKED = cellsAt([...range(0, 10), 10, 15, 20, 11, 16, 21, 12, 18, 24]);
 
 const Result = ({ winner, isDraw, onPlayAgain }) => {
   const [countdown, setCountdown] = useState(7);
   const [copyStatus, setCopyStatus] = useState("");
 
-  const websiteUrl = "https://bingogame-web-t73z.vercel.app/";
   const isWin = winner === "You";
 
   useEffect(() => {
@@ -14,7 +18,7 @@ const Result = ({ winner, isDraw, onPlayAgain }) => {
     }, 7000);
 
     const interval = setInterval(() => {
-      setCountdown((prev) => prev - 1);
+      setCountdown((prev) => Math.max(prev - 1, 0));
     }, 1000);
 
     return () => {
@@ -23,85 +27,120 @@ const Result = ({ winner, isDraw, onPlayAgain }) => {
     };
   }, [onPlayAgain]);
 
-  const copyWebsiteLink = async () => {
-    if (!websiteUrl) return;
+  const shareText = isWin
+    ? "I just won a game of Bingo! Come play me:"
+    : "Come play Bingo with me:";
 
-    try {
-      await navigator.clipboard.writeText(websiteUrl);
-      setCopyStatus("Link copied");
-    } catch {
-      setCopyStatus("Copy failed");
-    }
-
+  const flash = (msg) => {
+    setCopyStatus(msg);
     setTimeout(() => setCopyStatus(""), 1800);
   };
 
+  const copyWebsiteLink = async () => {
+    try {
+      await navigator.clipboard.writeText(WEBSITE_URL);
+      flash("Link copied");
+    } catch {
+      flash("Copy failed");
+    }
+  };
+
+  const shareResult = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Bingo",
+          text: shareText,
+          url: WEBSITE_URL,
+        });
+      } catch {
+        // share sheet closed, nothing to do
+      }
+      return;
+    }
+
+    copyWebsiteLink();
+  };
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${shareText} ${WEBSITE_URL}`,
+  )}`;
+
+  let heading = (
+    <>
+      You <em>lost.</em>
+    </>
+  );
+  let sub = `${winner} completed five lines first.`;
+  let kicker = "Game over";
+
+  if (isDraw) {
+    heading = (
+      <>
+        It's a <em>draw.</em>
+      </>
+    );
+    sub = "Both players completed five lines on the same number.";
+    kicker = "Both finished";
+  } else if (isWin) {
+    heading = (
+      <>
+        You <em>won.</em>
+      </>
+    );
+    sub = "You completed five lines first.";
+    kicker = "Five lines. Done.";
+  }
+
   return (
-    <div className="result-container">
-      <div className="result-card">
-        <h2 className="result-title">Game Result</h2>
+    <main className="page result">
+      <section className="result-copy">
+        <p className="cap">{kicker}</p>
+        <h1 className="result-title dp">{heading}</h1>
+        <p className="result-sub">{sub}</p>
 
-        {!isDraw ? (
-          <>
-            <div
-              className={`result-status ${isWin ? "win-text" : "lose-text"}`}
-            >
-              {isWin ? "🏆 You Win" : "😞 You Lose"}
-            </div>
-            <p className="result-winner-name">{winner}</p>
-            <p className="result-sub">BINGO completed 🎉</p>
-          </>
-        ) : (
-          <>
-            <div className="draw-text">🤝 Draw</div>
-            <p className="result-sub">Both players completed BINGO</p>
-          </>
-        )}
-
-        <button className="play-again-btn" onClick={onPlayAgain}>
-          Play Again
-        </button>
-
-        <div className="share-wrap">
-          <p className="share-title">Share this website with more friends</p>
-          <div className="share-link-row">
-            <a
-              href={websiteUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="share-link"
-            >
-              {websiteUrl}
-            </a>
-            <button
-              type="button"
-              onClick={copyWebsiteLink}
-              className="copy-link-btn"
-              title="Copy website link"
-              aria-label="Copy website link"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-            </button>
-          </div>
-          {copyStatus && <p className="copy-status">{copyStatus}</p>}
+        <p className="cap result-share-cap">Share this game</p>
+        <div className="result-share">
+          <button type="button" className="btn" onClick={shareResult}>
+            Share result
+          </button>
+          <a
+            className="link-ul link-ul--sm"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp
+          </a>
+          <button
+            type="button"
+            className="link-ul link-ul--sm"
+            onClick={copyWebsiteLink}
+          >
+            Copy link
+          </button>
+          <span className="result-status" role="status">
+            {copyStatus}
+          </span>
         </div>
 
-        <div className="auto-text">Auto restarting in {countdown}s...</div>
+        <button type="button" className="btn btn--ink" onClick={onPlayAgain}>
+          Play again
+        </button>
+        <p className="result-auto">Back to start in {countdown}s</p>
+      </section>
+
+      <div className="result-card" aria-hidden="true">
+        <p className="result-card-mark dp">bingo</p>
+        <MiniBoard
+          decorative
+          size="sm"
+          numbers={DEMO}
+          marked={CARD_MARKED}
+        />
+        <p className="cap result-card-cap">5 lines</p>
       </div>
-    </div>
+    </main>
   );
 };
 

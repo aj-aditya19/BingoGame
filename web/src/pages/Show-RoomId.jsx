@@ -4,45 +4,62 @@ import "../styles/Show-RoomId.css";
 const ShowRoomId = ({ roomId, isHost, gotolobby }) => {
   const [copied, setCopied] = useState(false);
 
+  const flashCopied = () => {
+    setCopied(true);
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  };
+
   const copyRoomId = async () => {
     try {
       await navigator.clipboard.writeText(roomId);
-      setCopied(true);
-
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+      flashCopied();
     } catch (err) {
       console.error("Failed to copy:", err);
     }
   };
 
+  const shareInvite = async () => {
+    const text = `Join my Bingo room with this code: ${roomId}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Bingo", text });
+      } catch {}
+      return;
+    }
+
+    copyRoomId();
+  };
+
   return (
-    <div className="room-page">
-      <div className="room-card">
-        <h2 className="room-title">Room Created</h2>
+    <main className="page room">
+      <p className="cap">Room created</p>
+      <p className="room-code dp">{roomId}</p>
 
-        <p className="room-subtitle">
-          Share this Room ID with your friends so they can join the game.
-        </p>
+      <p className="room-subtitle">
+        Share this code with your friend so they can join the game.
+      </p>
 
-        <div className="room-id-box">
-          <span className="room-id">{roomId}</span>
-
-          <button className="copy-btn" onClick={copyRoomId}>
-            Copy
-          </button>
-        </div>
-
-        {copied && <p className="copied-text">Room ID copied!</p>}
-
-        {isHost && (
-          <button className="start-btn" onClick={gotolobby}>
-            Go to Lobby →
-          </button>
-        )}
+      <div className="room-tools">
+        <button type="button" className="link-ul" onClick={copyRoomId}>
+          Copy code
+        </button>
+        <button type="button" className="link-ul" onClick={shareInvite}>
+          Share invite
+        </button>
+        <span className="room-copied" role="status">
+          {copied ? "Code copied" : ""}
+        </span>
       </div>
-    </div>
+
+      {isHost && (
+        <button type="button" className="btn" onClick={gotolobby}>
+          Go to lobby
+        </button>
+      )}
+    </main>
   );
 };
 

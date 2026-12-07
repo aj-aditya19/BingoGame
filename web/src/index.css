@@ -1,14 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=Instrument+Sans:wght@400;600&display=swap");
+
 :root {
-  --bg: #f4f7fb;
-  --bg-soft: #e9eff7;
-  --panel: #ffffff;
-  --line: #d8e2ef;
-  --text: #1f2a37;
-  --muted: #5f6f82;
-  --accent: #f59e0b;
-  --accent-2: #2563eb;
-  --success: #0f9f62;
-  --danger: #dc2626;
+  --paper: #f3ebdd;
+  --paper-2: #e8dcc6;
+  --cream: #fff8ee;
+  --ink: #1f1a17;
+  --ink-soft: #4a4038;
+  --muted: #6b5f55;
+  --rule: rgba(31, 26, 23, 0.2);
+  --dauber: #c23b22;
+  --dauber-dark: #a53019;
+  --marigold: #e9a23b;
+  --olive: #5b6b3a;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -18,12 +23,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(245, 158, 11, 0.1), transparent 28%),
-    radial-gradient(circle at top right, rgba(37, 99, 235, 0.1), transparent 26%),
-    linear-gradient(180deg, #f9fbff 0%, var(--bg) 100%);
-  color: var(--text);
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
@@ -33,4 +36,111 @@ body {
 input,
 button {
   font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 3px;
+}
+
+/* ---------- shared pieces ---------- */
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 56px 64px;
+}
+
+.dp {
+  font-family: var(--serif);
+}
+
+.cap {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--olive);
+  vertical-align: middle;
+}
+
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 40px;
+  padding: 16px 30px;
+  background: var(--dauber);
+  color: var(--cream);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--dauber-dark);
+}
+
+.btn--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--ink:hover {
+  background: #3a2f29;
+}
+
+.btn--block {
+  display: block;
+  width: 100%;
+}
+
+.btn:disabled,
+.btn:disabled:hover {
+  background: rgba(31, 26, 23, 0.13);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.link-ul {
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  padding: 0 0 2px;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link-ul:hover {
+  color: var(--dauber);
+  border-bottom-color: var(--dauber);
+}
+
+.link-ul:disabled {
+  color: var(--muted);
+  border-bottom-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.link-ul--sm {
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 16px 24px 40px;
+  }
 }

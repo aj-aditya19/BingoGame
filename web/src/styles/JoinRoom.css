@@ -1,46 +1,86 @@
-.joinroom-container {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px 12px;
+.join {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding-top: 40px;
 }
 
-.joinroom-card {
-  width: min(100%, 420px);
-  padding: 24px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  text-align: center;
+.join-copy {
+  flex: 1;
+  min-width: 0;
 }
 
-.joinroom-title {
-  margin: 0 0 14px;
-  font-size: 1.8rem;
+.join-title {
+  margin: 14px 0 36px;
+  font-size: clamp(44px, 7.5vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
-.joinroom-input {
+.join-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.join-input {
+  display: block;
   width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  color: var(--text);
-  text-align: center;
-}
-
-.joinroom-input:focus {
-  outline: 2px solid #bfdbfe;
-  border-color: #60a5fa;
-}
-
-.joinroom-btn {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
+  max-width: 520px;
+  margin-bottom: 24px;
   border: 0;
-  border-radius: 10px;
-  background: #2563eb;
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  padding: 0 0 6px;
+  background: transparent;
+  font-size: clamp(44px, 8vw, 84px);
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.join-input::placeholder {
+  color: rgba(31, 26, 23, 0.2);
+}
+
+.join-input:focus {
+  outline: none;
+  border-bottom-color: var(--dauber);
+}
+
+.join-sub {
+  margin: 0 0 32px;
+  color: var(--ink-soft);
+  font-size: 18px;
+}
+
+.join-art {
+  flex: 0 0 300px;
+  transform: rotate(3deg);
+}
+
+@media (max-width: 860px) {
+  .join {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 36px;
+    padding-top: 16px;
+  }
+
+  .join-art {
+    flex: none;
+    width: 180px;
+    margin: 0 auto;
+  }
+
+  .join-sub {
+    font-size: 16px;
+  }
+
+  .join-copy .btn {
+    display: block;
+    width: 100%;
+  }
 }

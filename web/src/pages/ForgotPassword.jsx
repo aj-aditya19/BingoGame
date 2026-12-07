@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../services/api";
-import "../styles/Login.css";
-import "../styles/ForgotPassword.css";
+import "../styles/Auth.css";
 
 const RESEND_SECONDS = 60;
 
 const ForgotPassword = ({ onBackToLogin }) => {
-  const [step, setStep] = useState(1); // 1 = enter email, 2 = enter OTP + new password
+  const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -79,7 +78,9 @@ const ForgotPassword = ({ onBackToLogin }) => {
       });
 
       if (res.success) {
-        alert("Password reset successful. Please login with your new password.");
+        alert(
+          "Password reset successful. Please login with your new password.",
+        );
         onBackToLogin();
       } else {
         setError(res.message || "Could not reset password");
@@ -93,34 +94,39 @@ const ForgotPassword = ({ onBackToLogin }) => {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h2 className="login-title">Forgot Password</h2>
+    <main className="page auth auth--single">
+      <div>
+        <p className="cap">Forgot password</p>
+        <h1 className="auth-title dp">Reset it.</h1>
 
         {step === 1 ? (
-          <form className="login-form" onSubmit={sendOtp}>
-            <p className="fp-sub">
+          <form className="auth-form" onSubmit={sendOtp}>
+            <p className="auth-sub">
               Enter your registered email. We will send you an OTP.
             </p>
             <input
-              className="login-input"
+              className="auth-input"
               type="email"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            {error && <p className="fp-error">{error}</p>}
-            <button type="submit" className="login-btn" disabled={loading}>
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn--block" disabled={loading}>
               {loading ? "Sending..." : "Send OTP"}
             </button>
           </form>
         ) : (
-          <form className="login-form" onSubmit={resetPassword}>
-            <p className="fp-sub">
+          <form className="auth-form" onSubmit={resetPassword}>
+            <p className="auth-sub">
               OTP sent to <b>{email}</b>
             </p>
             <input
-              className="login-input"
+              className="auth-input"
               placeholder="Enter 6-digit OTP"
               inputMode="numeric"
               maxLength={6}
@@ -128,28 +134,32 @@ const ForgotPassword = ({ onBackToLogin }) => {
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             />
             <input
-              className="login-input"
+              className="auth-input"
               type="password"
               placeholder="New password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
             <input
-              className="login-input"
+              className="auth-input"
               type="password"
               placeholder="Confirm new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
-            {info && <p className="fp-info">{info}</p>}
-            {error && <p className="fp-error">{error}</p>}
-            <button type="submit" className="login-btn" disabled={loading}>
+            {info && <p className="auth-info">{info}</p>}
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn--block" disabled={loading}>
               {loading ? "Please wait..." : "Reset Password"}
             </button>
 
             <button
               type="button"
-              className="fp-resend"
+              className="link-ul link-ul--sm"
               disabled={cooldown > 0 || loading}
               onClick={() => sendOtp()}
             >
@@ -158,14 +168,18 @@ const ForgotPassword = ({ onBackToLogin }) => {
           </form>
         )}
 
-        <p className="register-text">
+        <p className="auth-alt">
           Remember your password?{" "}
-          <span className="register-link" onClick={onBackToLogin}>
-            Login
-          </span>
+          <button
+            type="button"
+            className="link-ul auth-linkbtn"
+            onClick={onBackToLogin}
+          >
+            Log in
+          </button>
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

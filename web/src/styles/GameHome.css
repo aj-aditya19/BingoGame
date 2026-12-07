@@ -1,49 +1,57 @@
-.gamehome-container {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px 12px;
+.gh-head {
+  padding: 24px 0 40px;
 }
 
-.gamehome-card {
-  width: min(100%, 560px);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-  text-align: center;
+.gh-title {
+  margin: 14px 0 0;
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
-.gamehome-title {
-  margin: 0 0 16px;
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
-}
-
-.gamehome-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.gamehome-btn {
-  padding: 12px;
+.gh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
   border: 0;
-  border-radius: 10px;
-  color: #ffffff;
-  font-weight: 600;
+  border-top: 1px solid var(--rule);
+  padding: 40px 0;
+  background: none;
+  text-align: left;
   cursor: pointer;
 }
 
-.create-btn {
-  background: #0f9f62;
+.gh-row:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
-.join-btn {
-  background: #2563eb;
+.gh-row:hover {
+  color: var(--dauber);
 }
 
-@media (max-width: 520px) {
-  .gamehome-buttons {
-    grid-template-columns: 1fr;
+.gh-row-title {
+  display: block;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gh-row-sub {
+  display: block;
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 18px;
+}
+
+@media (max-width: 720px) {
+  .gh-row {
+    padding: 26px 0;
+  }
+
+  .gh-row-sub {
+    font-size: 15px;
   }
 }

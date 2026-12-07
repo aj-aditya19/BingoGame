@@ -7,7 +7,21 @@ import {
   pickBotMove,
 } from "../utils/bingoGame";
 import ChatBox from "./ChatBox";
+import MiniBoard from "../components/MiniBoard";
+import LineDots from "../components/LineDots";
+import "../styles/Board.css";
 import "../styles/Game.css";
+
+const countLines = (g = []) => {
+  const lines = [];
+  for (let i = 0; i < 5; i += 1) {
+    lines.push(g[i]);
+    lines.push(g.map((row) => row[i]));
+  }
+  lines.push(g.map((row, i) => row[i]));
+  lines.push(g.map((row, i) => row[4 - i]));
+  return lines.filter((line) => line.every((cell) => cell.chosen)).length;
+};
 
 const Game = ({
   roomId,
@@ -29,6 +43,7 @@ const Game = ({
     offlineMode ? myUserId : (initialTurnUserId ?? null),
   );
   const [winner, setWinner] = useState(null);
+  const [lastCalled, setLastCalled] = useState(null);
 
   const isBotGame = offlineMode && !!botPlayerId;
 
@@ -67,6 +82,7 @@ const Game = ({
     };
 
     const onUpdate = ({ number }) => {
+      setLastCalled(number);
       setGrid((prev) => {
         const nextState = evaluateGrid(markNumber(prev, number));
 
@@ -118,6 +134,7 @@ const Game = ({
   };
 
   const applyOfflineMove = (number) => {
+    setLastCalled(number);
     const nextHumanState = evaluateGrid(markNumber(grid, number));
     const nextBotState = botGrid
       ? evaluateGrid(markNumber(botGrid, number))
@@ -207,33 +224,75 @@ const Game = ({
   };
 
   const title = getTitle();
+  const opponentName = botPlayerId ? botPlayerName : "Opponent";
+  const myLines = countLines(grid);
+  const showDot = !winner && currentTurn === myUserId;
 
   return (
-    <div className="game-container">
-      <h3 className={`game-title ${title.class}`}>{title.text}</h3>
+    <main className="page game">
+      <div className={`game-layout ${offlineMode ? "game-layout--solo" : ""}`}>
+        <aside className="game-side">
+          <p className="cap">{opponentName} · card hidden</p>
+          <MiniBoard hidden size="sm" label="Opponent's card, hidden" />
+          <p className="game-side-note">
+            You can't see their numbers, and they can't see yours.
+          </p>
+        </aside>
 
-      <div className="game-content">
-        <div className="game-grid">
-          {grid.flat().map((cell, i) => (
-            <button
-              key={i}
-              onClick={() => selectNumber(cell)}
-              disabled={cell.chosen || isLocked}
-              className={`game-cell
-            ${cell.chosen ? "chosen" : ""}
-            ${cell.completed ? "completed" : ""}
-          `}
-            >
-              {cell.value}
-            </button>
-          ))}
-        </div>
+        <section className="game-main">
+          <p className="cap">
+            {offlineMode ? "Practice game" : `Room ${roomId}`}
+          </p>
+
+          <div className="game-head">
+            <h1 className={`game-title dp ${title.class}`}>
+              {title.text}
+              {showDot && <span className="dot" />}
+            </h1>
+
+            <div className="game-lines">
+              <p className="cap">Your lines · {myLines} of 5</p>
+              <LineDots count={Math.min(myLines, 5)} size="sm" />
+            </div>
+          </div>
+
+          <div className="bd game-board">
+            {grid.flat().map((cell, i) => {
+              const cls = ["bd-cell"];
+              if (cell.chosen) cls.push("is-marked");
+              if (cell.completed) cls.push("is-done");
+              if (cell.value === lastCalled) cls.push("is-last");
+
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => selectNumber(cell)}
+                  disabled={cell.chosen || isLocked}
+                  className={cls.join(" ")}
+                >
+                  {cell.value}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="game-called">
+            {lastCalled !== null ? (
+              <>
+                Last called <span className="dp">{lastCalled}</span>
+              </>
+            ) : (
+              "No number called yet"
+            )}
+          </p>
+        </section>
 
         {!offlineMode && (
           <ChatBox roomId={roomId} myUserId={myUserId} myName={myName} />
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

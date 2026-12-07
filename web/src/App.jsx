@@ -12,6 +12,7 @@ import JoinRoom from "./pages/JoinRoom";
 import Lobby from "./pages/Lobby";
 import Game from "./pages/Game";
 import Result from "./pages/Result";
+import HowToPlay from "./pages/HowToPlay";
 import { socket } from "./services/socket";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
@@ -112,6 +113,11 @@ const App = () => {
   const handleBack = () => {
     if (isAuthRoute || isRegisterRoute || isForgotRoute) {
       navigate("/auth", { replace: true });
+      return;
+    }
+
+    if (page === "howto") {
+      setPage("landing");
       return;
     }
 
@@ -248,6 +254,7 @@ const App = () => {
   };
 
   const showBackButton = [
+    "howto",
     "login",
     "register",
     "grid",
@@ -312,6 +319,9 @@ const App = () => {
             }}
           />
         );
+
+      case "howto":
+        return <HowToPlay />;
 
       case "home":
         return (
@@ -424,14 +434,55 @@ const App = () => {
     };
   }, []);
 
+  const onAuthRoute = isAuthRoute || isRegisterRoute || isForgotRoute;
+  const showLandingLinks = page === "landing" && !onAuthRoute;
+
   return (
     <div className="app-shell">
-      {(showBackButton || showLogoutButton || showCancelButton) && (
-        <div className="app-actions">
+      <header className="app-bar">
+        <span className="wordmark">bingo</span>
+
+        <nav className="app-actions" aria-label="Page actions">
+          {showLandingLinks && (
+            <>
+              <button
+                type="button"
+                className="app-action-btn"
+                onClick={() => setPage("howto")}
+              >
+                How to play
+              </button>
+              <button
+                type="button"
+                className="app-action-btn accent"
+                onClick={() => {
+                  if (user) {
+                    setPage("home");
+                    return;
+                  }
+
+                  navigate("/auth", { replace: true });
+                }}
+              >
+                {user ? "Play" : "Log in"}
+              </button>
+            </>
+          )}
+
+          {onAuthRoute && (
+            <button
+              type="button"
+              className="app-action-btn"
+              onClick={goToLanding}
+            >
+              Home
+            </button>
+          )}
+
           {showBackButton && (
             <button
               type="button"
-              className="app-action-btn secondary"
+              className="app-action-btn"
               onClick={handleBack}
             >
               Back
@@ -451,14 +502,14 @@ const App = () => {
           {showLogoutButton && (
             <button
               type="button"
-              className="app-action-btn secondary"
+              className="app-action-btn"
               onClick={handleLogout}
             >
               Logout
             </button>
           )}
-        </div>
-      )}
+        </nav>
+      </header>
 
       {renderPage()}
     </div>
