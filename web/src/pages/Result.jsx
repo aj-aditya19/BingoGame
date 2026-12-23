@@ -1,16 +1,37 @@
 import React, { useEffect, useState } from "react";
 import MiniBoard from "../components/MiniBoard";
 import { DEMO, cellsAt, range } from "../utils/demoCard";
+import { playSound } from "../utils/sound";
 import "../styles/Result.css";
 
 const WEBSITE_URL = "https://bingogame-web-t73z.vercel.app/";
-const CARD_MARKED = cellsAt([...range(0, 10), 10, 15, 20, 11, 16, 21, 12, 18, 24]);
+const CARD_MARKED = cellsAt([
+  ...range(0, 10),
+  10,
+  15,
+  20,
+  11,
+  16,
+  21,
+  12,
+  18,
+  24,
+]);
 
 const Result = ({ winner, isDraw, onPlayAgain }) => {
   const [countdown, setCountdown] = useState(7);
   const [copyStatus, setCopyStatus] = useState("");
 
   const isWin = winner === "You";
+
+  // The timeout stops StrictMode from playing the tune twice in development.
+  useEffect(() => {
+    const id = setTimeout(
+      () => playSound(isDraw ? "draw" : isWin ? "win" : "lose"),
+      50,
+    );
+    return () => clearTimeout(id);
+  }, [isDraw, isWin]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -132,12 +153,7 @@ const Result = ({ winner, isDraw, onPlayAgain }) => {
 
       <div className="result-card" aria-hidden="true">
         <p className="result-card-mark dp">bingo</p>
-        <MiniBoard
-          decorative
-          size="sm"
-          numbers={DEMO}
-          marked={CARD_MARKED}
-        />
+        <MiniBoard decorative size="sm" numbers={DEMO} marked={CARD_MARKED} />
         <p className="cap result-card-cap">5 lines</p>
       </div>
     </main>

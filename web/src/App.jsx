@@ -15,6 +15,7 @@ import Result from "./pages/Result";
 import HowToPlay from "./pages/HowToPlay";
 import { socket } from "./services/socket";
 import { useLocation, useNavigate } from "react-router-dom";
+import { initSounds, isMuted, setMuted } from "./utils/sound";
 import "./App.css";
 
 const createGuestUser = () => {
@@ -39,6 +40,8 @@ const App = () => {
   const navigate = useNavigate();
   const [page, setPage] = useState("landing");
   const [mode, setMode] = useState(null);
+  const [soundOff, setSoundOff] = useState(isMuted);
+  useEffect(() => initSounds(), []);
   const [playMode, setPlayMode] = useState(null);
   const [roomId, setRoomId] = useState(null);
   const [gameGrid, setGameGrid] = useState(null);
@@ -285,7 +288,11 @@ const App = () => {
 
   const renderPage = () => {
     if (isForgotRoute) {
-      return <ForgotPassword onBackToLogin={() => navigate("/auth", { replace: true })} />;
+      return (
+        <ForgotPassword
+          onBackToLogin={() => navigate("/auth", { replace: true })}
+        />
+      );
     }
 
     if (isAuthRoute || isRegisterRoute) {
@@ -298,7 +305,9 @@ const App = () => {
         <Login
           onLogin={handleLogin}
           onRegister={() => navigate("/auth/register", { replace: true })}
-          onForgotPassword={() => navigate("/auth/forgot-password", { replace: true })}
+          onForgotPassword={() =>
+            navigate("/auth/forgot-password", { replace: true })
+          }
         />
       );
     }
@@ -443,6 +452,17 @@ const App = () => {
         <span className="wordmark">bingo</span>
 
         <nav className="app-actions" aria-label="Page actions">
+          <button
+            type="button"
+            className="app-action-btn"
+            aria-pressed={!soundOff}
+            onClick={() => {
+              setMuted(!soundOff);
+              setSoundOff(!soundOff);
+            }}
+          >
+            {soundOff ? "Sound off" : "Sound on"}
+          </button>
           {showLandingLinks && (
             <>
               <button

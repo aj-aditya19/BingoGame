@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { socket } from "../services/socket";
+import { playSound } from "../utils/sound";
 import "../styles/ChatBox.css";
 
 const ChatBox = ({ roomId, myUserId, myName }) => {
@@ -12,6 +13,7 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
   useEffect(() => {
     const handleReceive = (data) => {
       setMessages((prev) => [...prev, data]);
+      if (data.senderId !== myUserId) playSound("message");
       setIsOpen((currentlyOpen) => {
         if (!currentlyOpen) {
           setUnreadCount((count) => count + 1);
@@ -25,7 +27,7 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
     return () => {
       socket.off("chat:receive", handleReceive);
     };
-  }, []);
+  }, [myUserId]);
 
   useEffect(() => {
     if (chatEndRef.current) {
@@ -76,7 +78,12 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
           {!isOpen && unreadCount > 0 && (
             <span className="chatbox-unread-badge">{unreadCount}</span>
           )}
-          <span className={`chatbox-arrow ${isOpen ? "open" : ""}`} aria-hidden="true">▾</span>
+          <span
+            className={`chatbox-arrow ${isOpen ? "open" : ""}`}
+            aria-hidden="true"
+          >
+            ▾
+          </span>
         </span>
       </button>
 
@@ -84,7 +91,9 @@ const ChatBox = ({ roomId, myUserId, myName }) => {
         <>
           <div className="chatbox-messages">
             {messages.length === 0 && (
-              <div className="chatbox-empty">No messages yet. Say hi to your opponent.</div>
+              <div className="chatbox-empty">
+                No messages yet. Say hi to your opponent.
+              </div>
             )}
 
             {messages.map((msg, index) => (

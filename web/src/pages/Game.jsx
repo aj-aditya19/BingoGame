@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { socket } from "../services/socket";
 import {
   cloneGrid,
@@ -6,21 +6,27 @@ import {
   markNumber,
   pickBotMove,
 } from "../utils/bingoGame";
+import { playSound } from "../utils/sound";
 import ChatBox from "./ChatBox";
 import MiniBoard from "../components/MiniBoard";
 import LineDots from "../components/LineDots";
 import "../styles/Board.css";
 import "../styles/Game.css";
 
-const countLines = (g = []) => {
+// Start and end of every completed line, on a 5 x 5 coordinate grid.
+const getStrikes = (g = []) => {
   const lines = [];
   for (let i = 0; i < 5; i += 1) {
-    lines.push(g[i]);
-    lines.push(g.map((row) => row[i]));
+    const mid = i + 0.5;
+    lines.push({ cells: g[i], pos: [0.15, mid, 4.85, mid] });
+    lines.push({ cells: g.map((row) => row[i]), pos: [mid, 0.15, mid, 4.85] });
   }
-  lines.push(g.map((row, i) => row[i]));
-  lines.push(g.map((row, i) => row[4 - i]));
-  return lines.filter((line) => line.every((cell) => cell.chosen)).length;
+  lines.push({ cells: g.map((row, i) => row[i]), pos: [0.2, 0.2, 4.8, 4.8] });
+  lines.push({
+    cells: g.map((row, i) => row[4 - i]),
+    pos: [4.8, 0.2, 0.2, 4.8],
+  });
+  return lines.filter(({ cells }) => cells.every((cell) => cell.chosen));
 };
 
 const Game = ({
@@ -44,6 +50,13 @@ const Game = ({
   );
   const [winner, setWinner] = useState(null);
   const [lastCalled, setLastCalled] = useState(null);
+
+  const endTimer = useRef(null);
+  useEffect(() => () => clearTimeout(endTimer.current), []);
+  const showResultSoon = (result) => {
+    clearTimeout(endTimer.current);
+    endTimer.current = setTimeout(() => onGameEnd(result), 1800);
+  };
 
   const isBotGame = offlineMode && !!botPlayerId;
 
@@ -100,7 +113,7 @@ const Game = ({
     const onWin = ({ userId }) => {
       setWinner(userId);
 
-      onGameEnd({
+      showResultSoon({
         winnerName:
           userId === myUserId
             ? "You"
@@ -133,7 +146,7 @@ const Game = ({
   ]);
   const finishOfflineGame = (winnerId, draw = false) => {
     setWinner(draw ? "draw" : winnerId);
-    onGameEnd({
+    showResultSoon({
       winnerName:
         draw || !winnerId ? "" : winnerId === myUserId ? "You" : botPlayerName,
       draw,
@@ -241,8 +254,27 @@ const Game = ({
 
   const title = getTitle();
   const opponentName = botPlayerId ? botPlayerName : "Opponent";
-  const myLines = countLines(grid);
+  const strikes = getStrikes(grid);
+  const myLines = strikes.length;
   const showDot = !winner && currentTurn === myUserId;
+
+  useEffect(() => {
+    if (lastCalled !== null) playSound("call");
+  }, [lastCalled]);
+
+  const prevLines = useRef(myLines);
+  useEffect(() => {
+    if (myLines > prevLines.current) playSound("line");
+    prevLines.current = myLines;
+  }, [myLines]);
+
+  const prevTurn = useRef(currentTurn);
+  useEffect(() => {
+    if (currentTurn !== prevTurn.current && currentTurn === myUserId) {
+      playSound("turn");
+    }
+    prevTurn.current = currentTurn;
+  }, [currentTurn, myUserId]);
 
   return (
     <main className="page game">
@@ -291,6 +323,17 @@ const Game = ({
                 </button>
               );
             })}
+
+            <svg
+              className="game-strikes"
+              viewBox="0 0 5 5"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {strikes.map(({ pos: [x1, y1, x2, y2] }) => (
+                <line key={`${x1}-${y1}-${x2}-${y2}`} {...{ x1, y1, x2, y2 }} />
+              ))}
+            </svg>
           </div>
 
           <p className="game-called">
