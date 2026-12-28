@@ -121,10 +121,10 @@ server.listen(PORT, () => {
 ╔════════════════════════════════════════╗
 ║     Bingo Game Backend Running         ║
 ╠════════════════════════════════════════╣
-║ Port: ${PORT}                          ║
-║ Environment: ${NODE_ENV}               ║
-║ URL: http://localhost:${PORT}          ║
-║ WebSocket: ws://localhost:${PORT}      ║
+║ Port: ${PORT}                             ║
+║ Environment: ${NODE_ENV}                ║
+║ URL: http://localhost:${PORT}             ║
+║ WebSocket: ws://localhost:${PORT}         ║
 ╚════════════════════════════════════════╝
   `);
 });
